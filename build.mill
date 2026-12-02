@@ -11,7 +11,7 @@ import mill.javalib.api.JvmWorkerUtil
 val communityBuildDottyVersion = sys.props.get("dottyVersion").toList
 
 val scalaVersions = Seq(
-  "3.3.1",
+  "3.3.8",
   "2.13.8",
   "2.12.17",
 ) ++ communityBuildDottyVersion
@@ -75,6 +75,9 @@ trait CommonTestModule extends ScalaModule with TestModule.Utest {
 object geny extends Module {
   object jvm extends Cross[JvmGenyModule](scalaVersions)
   trait JvmGenyModule extends Common with ScalaModule with GenyPublishModule {
+    // Use VarHandle-based lazy vals instead of sun.misc.Unsafe (deprecated since Java 23)
+    override def scalacOptions = super.scalacOptions() ++
+      Seq("-Yfuture-lazy-vals", "-java-output-version", "11").filter(_ => JvmWorkerUtil.isScala3(scalaVersion()))
     object test extends ScalaTests with CommonTestModule
   }
 
@@ -98,7 +101,7 @@ object geny extends Module {
   object native extends Cross[NativeGenyModule](scalaVersions)
   trait NativeGenyModule extends Common with ScalaNativeModule with GenyPublishModule
   {
-    def scalaNativeVersion = "0.5.0"
+    def scalaNativeVersion = "0.5.13"
     object test extends ScalaNativeTests with CommonTestModule
   }
 }
