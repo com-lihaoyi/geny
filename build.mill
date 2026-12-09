@@ -98,7 +98,7 @@ object geny extends Module {
   object native extends Cross[NativeGenyModule](scalaVersions)
   trait NativeGenyModule extends Common with ScalaNativeModule with GenyPublishModule
   {
-    def scalaNativeVersion = "0.5.0"
+    def scalaNativeVersion = "0.5.13"
     object test extends ScalaNativeTests with CommonTestModule
   }
 }
